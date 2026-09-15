@@ -1,0 +1,24 @@
+name: chewie_cast_example
+description: Demonstrates casting a video to a TV with chewie_cast.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.12.0 <4.0.0'
+  flutter: ">=3.44.0"
+
+dependencies:
+  chewie: ^1.17.0
+  chewie_cast:
+    path: ../
+  flutter:
+    sdk: flutter
+  video_player: ^2.14.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

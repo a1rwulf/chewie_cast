@@ -1,0 +1,7 @@
+#include "Generated.xcconfig"
+
+// Signing is per developer, so none is committed. To run on a device, put your
+// DEVELOPMENT_TEAM (and EXAMPLE_BUNDLE_ID, if you need a different one) in a
+// git-ignored Signing.xcconfig next to this file.
+EXAMPLE_BUNDLE_ID = com.example.chewieCastExample
+#include? "Signing.xcconfig"

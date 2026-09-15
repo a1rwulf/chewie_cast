@@ -1,0 +1,93 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths-ignore:
+      - '**.md'
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The oldest Flutter this package claims to support, per pubspec.yaml, and
+  # the current stable. Bump the minimum when the constraint moves; a matrix
+  # entry the package no longer supports tests nothing useful.
+  FLUTTER_VERSION_MINIMUM: "3.44.7"
+  FLUTTER_VERSION_LATEST: "3.x"
+
+jobs:
+  analyze_and_test:
+    name: Flutter ${{ matrix.flutter-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        flutter-version: ["3.44.7", "3.x"]
+      fail-fast: false
+    steps:
+      - name: 📚 Git Checkout
+        uses: actions/checkout@v6
+
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ matrix.flutter-version }}
+          channel: stable
+          cache: true
+          cache-key: "flutter-:os:-:channel:-:version:-:arch:-:hash:"
+
+
+      - name: 📦 Install Dependencies
+        run: flutter pub get
+
+      - name: ✨ Check Formatting
+        run: dart format --set-exit-if-changed lib test example/lib
+
+      - name: 🕵️ Analyze
+        run: flutter analyze lib test
+
+      - name: 🕵️ Analyze Example
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter analyze lib
+
+      - name: 🧪 Run Tests
+        run: flutter test --coverage --test-randomize-ordering-seed random
+
+      - name: 📁 Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          fail_ci_if_error: false
+          handle_no_reports_found: true
+
+  build_ios:
+    name: iOS Plugin Builds
+    # The Dart jobs never touch ios/. This is the only thing that compiles the
+    # Swift, which is where AirPlay actually lives - the route picker, the
+    # route event channel - and none of it is reachable from a unit test.
+    runs-on: macos-latest
+    steps:
+      - name: 📚 Git Checkout
+        uses: actions/checkout@v6
+
+      - name: 🐦 Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION_LATEST }}
+          channel: stable
+          cache: true
+          cache-key: "flutter-macos-:channel:-:version:-:arch:-:hash:"
+
+
+      - name: 🍏 Build the example for iOS
+        working-directory: example
+        run: |
+          flutter pub get
+          flutter build ios --no-codesign --debug

@@ -1,0 +1,49 @@
+name: chewie_cast
+description: Cast backends for Chewie's casting API, so Chewie can hand video off to a TV. Google Cast (Chromecast) and AirPlay.
+version: 1.0.0
+repository: https://github.com/a1rwulf/chewie_cast
+issue_tracker: https://github.com/a1rwulf/chewie_cast/issues
+topics:
+  - chromecast
+  - airplay
+  - cast
+  - video
+  - video-player
+
+environment:
+  # Set by chewie 1.17.0, which carries the casting API this package
+  # implements; declaring anything lower would advertise support that cannot
+  # actually resolve.
+  sdk: '>=3.12.0 <4.0.0'
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # 1.17.0 is the first release carrying Chewie's casting API
+  # (ChewieCastController and friends), which this package implements.
+  chewie: ^1.17.0
+  # 1.4.8 is the first release carrying both iOS media-path fixes: the
+  # contentID that every LOAD needs, and canonical Cast metadata keys so titles
+  # display. Earlier versions cannot load media at all.
+  flutter_chrome_cast: ^1.4.8
+  # For VideoPlayerValue, the shape Chewie's controls read remote state in.
+  # 2.14.0 is what chewie 1.17.0 requires, so nothing lower can resolve anyway.
+  video_player: ^2.14.0
+  # 2.12.0 is the first release that routes video over AirPlay. video_player
+  # accepts ^2.11.0, which resolves fine and then only mirrors the screen, so
+  # the floor has to be stated here for AirPlay to work at all.
+  video_player_avfoundation: ^2.12.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      # AirPlay only. Google Cast comes from flutter_chrome_cast, and there is
+      # no AirPlay anywhere but Apple's platforms.
+      ios:
+        pluginClass: ChewieCastPlugin

@@ -1,0 +1,19 @@
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+pubspec.lock
+
+# For working against an unreleased Chewie; see the README's Development section.
+pubspec_overrides.yaml
+
+# Generated when Flutter tooling treats the plugin's ios/ as an app directory.
+ios/Flutter/
+ios/Runner/
+
+# Coverage output.
+coverage/
+
+# Per-developer iOS signing for the example; see example/ios/Flutter/Debug.xcconfig.
+example/ios/Flutter/Signing.xcconfig
